@@ -1,0 +1,2 @@
+{ "name": "arif-wala", "private": true, "main": "expo/AppEntry",
+  "scripts": { "start": "expo start" } }

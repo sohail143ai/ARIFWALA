@@ -1,0 +1,3 @@
+{ "name": "arif-wala-server", "private": true, "type": "module", "dependencies": { "firebase-admin": "latest" },
+  "scripts": { "start": "node --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test test/core.test.ts test/firebase.test.ts" } }
