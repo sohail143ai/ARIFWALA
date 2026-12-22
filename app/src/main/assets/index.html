@@ -2,33 +2,48 @@
 <html lang="ur-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arif Wala</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
-body{background:#FBF6EC;color:#15213B;max-width:480px;margin:auto;padding:16px 16px 90px}
+body{background:#F7F5EE;color:#0C2340;max-width:480px;margin:auto;padding:16px 16px 90px}
 h1{font-size:26px;margin:6px 0 12px}h3{margin:16px 0 8px}small{color:#667}
 .page{display:none}.page.on{display:block}
-.card{background:#fff;border:1.5px solid #15213B22;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 6px #0001}
-input,select{width:100%;padding:13px;border:1.5px solid #15213B33;border-radius:12px;font-size:16px;margin:5px 0;background:#fff;color:#15213B}
-button{font-size:15px;font-weight:700;border:0;border-radius:30px;padding:13px;cursor:pointer;background:#F4A340;color:#15213B}
-.full{width:100%;margin-top:8px}.alt{background:#15213B;color:#fff}
+.card{background:#fff;border:1.5px solid #0C234022;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 6px #0001}
+input,select{width:100%;padding:13px;border:1.5px solid #0C234033;border-radius:12px;font-size:16px;margin:5px 0;background:#fff;color:#0C2340}
+button{font-size:15px;font-weight:700;border:0;border-radius:30px;padding:13px;cursor:pointer;background:#E3B54A;color:#0C2340}
+.full{width:100%;margin-top:8px}.alt{background:#0C2340;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.chip{background:#fff;border:1.5px solid #15213B33;border-radius:14px;padding:10px 4px;font-size:13px}
-.chip.sel{background:#F4A340;border-color:#15213B}
+.chip{background:#fff;border:1.5px solid #0C234033;border-radius:14px;padding:10px 4px;font-size:13px}
+.chip.sel{background:#E3B54A;border-color:#0C2340}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;background:#15213B;display:none}
-nav button{flex:1;background:none;color:#fff;border-radius:0;padding:18px}nav button.sel{color:#F4A340}
-.radar{width:250px;height:250px;margin:12px auto;border-radius:50%;position:relative;overflow:hidden;background:repeating-radial-gradient(circle,#15213B 0 40px,#F4A34055 41px 42px)}
-.radar i{position:absolute;inset:0;background:conic-gradient(#F4A340aa,transparent 70deg);animation:s 2.5s linear infinite}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;background:#0C2340;display:none}
+nav button{flex:1;background:none;color:#fff;border-radius:0;padding:18px}nav button.sel{color:#E3B54A}
+.radar{width:250px;height:250px;margin:12px auto;border-radius:50%;position:relative;overflow:hidden;background:repeating-radial-gradient(circle,#0C2340 0 40px,#E3B54A55 41px 42px)}
+.radar i{position:absolute;inset:0;background:conic-gradient(#E3B54Aaa,transparent 70deg);animation:s 2.5s linear infinite}
 .radar b{position:absolute;width:12px;height:12px;border-radius:50%;background:#5FE0B0}
 @keyframes s{to{transform:rotate(1turn)}}
-#msg{position:fixed;left:16px;right:16px;bottom:80px;max-width:448px;margin:auto;background:#15213B;color:#fff;padding:12px;border-radius:12px;display:none;z-index:9}
+#msg{position:fixed;left:16px;right:16px;bottom:80px;max-width:448px;margin:auto;background:#0C2340;color:#fff;padding:12px;border-radius:12px;display:none;z-index:9}
+#burger{display:none;background:#0C2340;color:#E3B54A;font-size:22px;border-radius:12px;padding:8px 14px;margin:8px 0}
+#shade{position:fixed;inset:0;background:#0008;display:none;z-index:5}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:360px;background:#F7F5EE;z-index:6;overflow-y:auto;padding:16px;transform:translateX(-101%);transition:.25s}
+body.open #drawer{transform:none}body.open #shade{display:block}
+.logo{display:block;width:120px;border-radius:24px;margin:8px auto}.pic{width:72px;height:72px;border-radius:50%;object-fit:cover}
 </style></head><body>
-<small>DEMO APP: drivers, offers aur wallet abhi asli nahi</small>
+<small>DEMO APP: OTP, drivers aur wallet abhi asli nahi</small><br>
+<button id="burger" aria-label="Menu" onclick="menu(1)">&#9776;</button><div id="shade" onclick="menu(0)"></div>
 
 <div id="mode" class="row" style="display:none"><button class="full" id="mP" onclick="setMode('Passenger')">Passenger</button><button class="full" id="mD" onclick="setMode('Driver')">Driver</button></div>
-<section class="page on" id="signup"><h1>Arif Wala<br><small>Aapki ride, aapka kiraya</small></h1>
-<div class="card"><h3>Sign up</h3>
+<section class="page on" id="signup"><img class="logo" src="logo.jpg" alt="Arif Wala logo"><h1 style="text-align:center">Arif Wala App<br><small>Arif Wala ki apni app</small></h1>
+<div class="card" id="s1"><h3>Sign up</h3>
 <input id="name" placeholder="Poora naam"><input id="phone" type="tel" placeholder="Mobile number (03xxxxxxxxx)">
 <input id="city" placeholder="Shehar" value="Arif Wala">
 <select id="role"><option>Passenger</option><option>Driver</option></select>
+<button class="full" onclick="sendOtp()">OTP bhejein</button></div>
+<div class="card" id="s2" style="display:none"><h3>OTP likhein</h3><small id="demo"></small>
+<input id="otp" inputmode="numeric" maxlength="4" placeholder="4 number ka code">
+<button class="full" onclick="checkOtp()">Tasdeeq karein</button><button class="full alt" onclick="sendOtp()">Naya code</button><button class="full alt" onclick="step(1)">Number badlein</button></div>
+<div class="card" id="s3" style="display:none"><h3>Tasveer aur CNIC</h3>
+<small>Apni tasveer</small><input type="file" accept="image/*" onchange="pick(this,'photo')"><img id="vphoto" class="pic" hidden>
+<input id="cnic" inputmode="numeric" placeholder="CNIC number (13 number)">
+<small>CNIC ki tasveer (samne wali side)</small><input type="file" accept="image/*" onchange="pick(this,'card')"><img id="vcard" style="max-width:100%" hidden>
+<small>Demo: ye sirf isi phone mein save hota hai, kahin bheja nahi jata. Asli CNIC ki jagah namoona use karein.</small>
 <button class="full" onclick="signup()">Account banayein</button></div></section>
 
 <section class="page" id="booking"><h1>Kahan jana hai?</h1>
@@ -42,23 +57,29 @@ nav button{flex:1;background:none;color:#fff;border-radius:0;padding:18px}nav bu
 <section class="page" id="radar"><h1>Radar</h1>
 <div class="radar"><i></i><b style="top:60px;left:70px"></b><b style="top:150px;left:180px"></b><b style="top:185px;left:85px"></b></div>
 <div class="card row" id="onl" style="display:none"><b>Online (requests lein)</b><input type="checkbox" id="on" style="width:26px;height:26px" onchange="S.online=this.checked;save();driver()"></div>
+<div id="live" class="card" style="display:none"><b id="lt"></b><br><small>Ride cancel karne par Rs <span class="fee"></span> jurmana lagega.</small><button class="full" onclick="done()">Ride mukammal</button><button class="full alt" onclick="cancel()">Ride cancel karein</button></div>
 <div id="status" class="card">Abhi koi request nahi. Booking page se ride mangein.</div><div id="offers"></div></section>
 
 <section class="page" id="profile"><h1>Profile</h1>
-<div class="card"><b id="pn"></b><br><small id="pp"></small></div>
+<div class="card"><img id="ppic" class="pic" hidden><br><b id="pn"></b><br><small id="pp"></small></div>
 <div class="card row"><div><small>Wallet (demo)</small><h1 id="bal">Rs 0</h1></div><button onclick="topup()">+ Rs 500</button></div>
-<div class="card"><h3>Ride history</h3><div id="hist"></div></div>
-<div class="card"><h3>Driver online registration</h3><input id="veh" placeholder="Gaari ka model"><input id="plate" placeholder="Number plate">
-<button class="full" onclick="reg()">Register</button></div>
-<div class="card"><h3>Settings</h3>
-<input id="ename" placeholder="Naam"><input id="ecity" placeholder="Shehar">
-<label class="row"><span>Notifications</span><input type="checkbox" id="noti" style="width:auto" onchange="S.noti=this.checked;save()"></label>
-<label class="row"><span>Dark mode</span><input type="checkbox" id="dark" style="width:auto" onchange="S.dark=this.checked;save();theme()"></label>
-<button class="full" onclick="edit()">Save</button></div>
-<div class="card"><h3>Support</h3><small>Ride ya account ka masla likhein</small><input id="help" placeholder="Masla"><button class="full" onclick="if(help.value){help.value='';toast('Demo: message bheja nahi gaya, sirf namoona hai')}">Bhejein</button></div>
-<button class="full alt" onclick="logout()">Logout</button></section>
+<div class="card"><h3>Ride history</h3><div id="hist"></div></div></section>
 
-<nav id="nav" class="row"><button data-p="booking">Booking</button><button data-p="radar">Radar</button><button data-p="profile">Profile</button></nav>
+<aside id="drawer"><div class="row"><h1>Menu</h1><button onclick="menu(0)">&#10005;</button></div>
+<div class="card"><h3>Meri profile</h3><input id="ename" placeholder="Naam"><input id="ecity" placeholder="Shehar">
+<input id="sos" type="tel" placeholder="Emergency contact number"></div>
+<div class="card"><h3>Ride settings</h3><small>Pasandida gaari</small><select id="dcar"><option>Economy</option><option>Comfort</option><option>Premium</option></select>
+<small>Payment</small><select id="dpay"><option>Cash</option><option>Wallet</option></select></div>
+<div class="card"><h3>App settings</h3>
+<label class="row"><span>Notifications</span><input type="checkbox" id="noti" style="width:auto"></label>
+<label class="row"><span>Dark mode</span><input type="checkbox" id="dark" style="width:auto"></label>
+<button class="full" onclick="edit()">Settings save karein</button></div>
+<div class="card"><h3>Driver online registration</h3><input id="veh" placeholder="Gaari ka model"><input id="plate" placeholder="Number plate"><button class="full" onclick="reg()">Register</button></div>
+<div class="card"><h3>Cancel policy</h3><small>Driver milne ke baad customer ride cancel kare to Rs <span class="fee"></span> jurmana wallet se katega.</small></div>
+<div class="card"><h3>Support</h3><input id="help" placeholder="Masla likhein"><button class="full" onclick="if($('help').value){$('help').value='';toast('Demo: message abhi kahin nahi jata')}">Bhejein</button></div>
+<button class="full alt" onclick="logout()">Logout aur data mitayein</button></aside>
+
+<nav id="nav" class="row" style="display:none"><button data-p="booking">Booking</button><button data-p="radar">Radar</button><button data-p="profile">Profile</button></nav>
 <div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -70,27 +91,40 @@ function toast(m){$('msg').textContent=m;$('msg').style.display='block';clearTim
 function chips(box,list,cur,set){$(box).innerHTML='';list.forEach(x=>{const b=document.createElement('button');b.className='chip'+(x==cur?' sel':'');b.textContent=x;b.onclick=()=>{set(x);chips(box,list,x,set)};$(box).append(b)})}
 chips('trip',['City Ride','City to City','Courier'],trip,x=>trip=x);
 chips('car',['Economy','Comfort','Premium'],car,x=>car=x);
-function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.p==p));$('nav').style.display=$('mode').style.display=p=='signup'?'none':'flex';if(p=='profile')fill();scrollTo(0,0)}
+function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.p==p));$('nav').style.display=$('mode').style.display=p=='signup'?'none':'flex';$('burger').style.display=p=='signup'?'none':'inline-block';if(p=='profile')fill();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
 function isD(){return S.user&&S.user.r=='Driver'}
-function setMode(m){S.user.r=m;save();apply();show(m=='Driver'?'radar':'booking')}
-function apply(){const d=isD();$('mP').className='full'+(d?' alt':'');$('mD').className='full'+(d?'':' alt');document.querySelector('[data-p=booking]').style.display=d?'none':'';$('onl').style.display=d?'flex':'none';$('offers').textContent='';if(d)driver();else $('status').textContent='Abhi koi request nahi. Booking page se ride mangein.'}
+function setMode(m){if(m=='Passenger'&&!S.kyc){$('name').value=S.user.n;$('phone').value=S.user.p;$('role').value=m;show('signup');step(3);return toast('Pehle tasveer aur CNIC dein')}S.user.r=m;save();apply();show(m=='Driver'?'radar':'booking')}
+function apply(){const d=isD();$('mP').className='full'+(d?' alt':'');$('mD').className='full'+(d?'':' alt');document.querySelector('[data-p=booking]').style.display=d?'none':'';$('onl').style.display=d?'flex':'none';$('offers').textContent='';if(d)driver();else $('status').textContent='Abhi koi request nahi. Booking page se ride mangein.';live()}
 function driver(){$('on').checked=!!S.online;$('offers').textContent='';
 if(!S.driver){$('status').textContent='Pehle Profile mein driver registration karein.';return}
 if(!S.online){$('status').textContent='Aap offline hain.';return}
 $('status').textContent='Demo ride requests:';
 [['Passenger 1','City Ride','Bazar → Railway Station',200],['Passenger 2','City to City','Arif Wala → Sahiwal',1500],['Passenger 3','Courier','Dukaan → Ghar',150]].forEach(([n,tp,route,f])=>{const c=document.createElement('div');c.className='card';c.innerHTML='<b>'+n+' • Rs '+f+'</b><br><small>'+tp+' • '+route+'</small><input type="number" placeholder="Apna kiraya (counter offer)"><div class="row"><button class="full">Accept</button><button class="full alt">Reject</button></div>';
 const [a,x]=c.querySelectorAll('button');a.onclick=()=>{const v=c.querySelector('input').value,price=v===''?f:+v;if(!(price>0))return toast('Sahi kiraya likhein');S.hist.unshift('Driver: '+tp+' '+route+' • Rs '+price);save();$('offers').textContent='';$('status').textContent=price==f?'Ride accept ho gayi: '+route+' • Rs '+f:'Demo: Rs '+price+' ka counter offer passenger ne maan liya'};x.onclick=()=>c.remove();$('offers').append(c)})}
-function signup(){const n=$('name').value.trim(),p=$('phone').value.trim();if(!n)return toast('Naam likhein');if(!/^03\d{9}$/.test(p))return toast('Sahi mobile number likhein');S.user={n,p,c:$('city').value,r:$('role').value};save();apply();show(isD()?'radar':'booking')}
+const FEE=50;let code='',pics={},tries=0,sent=0;
+document.querySelectorAll('.fee').forEach(e=>e.textContent=FEE);
+function menu(o){document.body.classList.toggle('open',!!o);if(o&&S.user){$('ename').value=S.user.n;$('ecity').value=S.user.c;$('sos').value=S.sos||'';$('dcar').value=S.car||'Economy';$('dpay').value=S.dpay||'Cash';$('noti').checked=S.noti;$('dark').checked=!!S.dark;const d=S.driver||{};$('veh').value=d.v||'';$('plate').value=d.p||''}}
+function step(n){[1,2,3].forEach(i=>$('s'+i).style.display=i==n?'':'none')}
+function sendOtp(){if(!$('name').value.trim())return toast('Naam likhein');if(!/^03\d{9}$/.test($('phone').value.trim()))return toast('Sahi mobile number likhein');code=String(Math.floor(1000+Math.random()*9000));tries=0;sent=Date.now();$('otp').value='';$('demo').textContent='Demo mein SMS nahi aata. Aap ka code: '+code;step(2)}
+function checkOtp(){if(!code||Date.now()-sent>120000)return toast('Code purana ho gaya, naya code lein');if(++tries>3)return toast('Zyada ghalat koshish, naya code lein');if($('otp').value!==code)return toast('Ghalat code');code='';if($('role').value=='Passenger')step(3);else signup()}
+function pick(el,k){const f=el.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,600/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);pics[k]=c.toDataURL('image/jpeg',.7);const v=$('v'+k);v.src=pics[k];v.hidden=false;URL.revokeObjectURL(i.src)};i.onerror=()=>toast('Tasveer nahi khuli');i.src=URL.createObjectURL(f)}
+function live(){const l=S.live;$('live').style.display=l&&!isD()?'':'none';if(l)$('lt').textContent=l.n+' aa raha hai • '+l.info}
+function done(){S.hist.unshift(S.live.info);S.live=null;save();live();$('status').textContent='Ride mukammal ho gayi.'}
+function cancel(){if(!confirm('Ride cancel karein? Rs '+FEE+' jurmana lagega.'))return;const l=S.live;S.bal+=(l.pay=='Wallet'?l.price:0)-FEE;S.hist.unshift('Cancel: '+l.info+' • jurmana Rs '+FEE);S.live=null;save();live();$('status').textContent='Ride cancel. Rs '+FEE+' jurmana wallet se kat gaya.'}
+function signup(){const r=$('role').value;if(r=='Passenger'){if(!pics.photo)return toast('Apni tasveer lagayein');if($('cnic').value.replace(/\D/g,'').length!=13)return toast('CNIC ke 13 number likhein');if(!pics.card)return toast('CNIC ki tasveer lagayein')}
+S.user={n:$('name').value.trim(),p:$('phone').value.trim(),c:$('city').value,r};if(r=='Passenger'){S.kyc={cnic:$('cnic').value.replace(/\D/g,''),photo:pics.photo,card:pics.card}}
+try{localStorage.aw=JSON.stringify(S)}catch(e){return toast('Tasveer save nahi hui, choti tasveer lagayein')}apply();show(isD()?'radar':'booking')}
 function theme(){document.body.style.filter=S.dark?'invert(.9) hue-rotate(180deg)':''}
-function fill(){const u=S.user;$('pn').textContent=u.n+' ('+u.r+')';$('pp').textContent=u.p+' • '+u.c;$('bal').textContent='Rs '+S.bal;$('ename').value=u.n;$('ecity').value=u.c;$('noti').checked=S.noti;$('dark').checked=!!S.dark;$('hist').textContent='';if(!S.hist.length)$('hist').textContent='Abhi koi ride nahi';S.hist.forEach(h=>{const d=document.createElement('div');d.textContent=h;$('hist').append(d)})}
-function find(){const f=+$('fare').value;if(!$('from').value.trim()||!$('to').value.trim())return toast('Pickup aur manzil likhein');if(!(f>0))return toast('Kiraya likhein');if($('pay').value=='Wallet'&&S.bal<f)return toast('Wallet mein balance kam hai');
+function fill(){const u=S.user;$('pn').textContent=u.n+' ('+u.r+')';$('pp').textContent=u.p+' • '+u.c;$('bal').textContent='Rs '+S.bal;if(S.kyc){$('ppic').src=S.kyc.photo;$('ppic').hidden=false}else $('ppic').hidden=true;$('hist').textContent='';if(!S.hist.length)$('hist').textContent='Abhi koi ride nahi';S.hist.forEach(h=>{const d=document.createElement('div');d.textContent=h;$('hist').append(d)})}
+function find(){if(S.live)return toast('Pehle mojooda ride mukammal ya cancel karein');if(S.bal<0&&$('pay').value=='Wallet')return toast('Jurmana baqi hai, wallet bharein');const f=+$('fare').value;if(!$('from').value.trim()||!$('to').value.trim())return toast('Pickup aur manzil likhein');if(!(f>0))return toast('Kiraya likhein');if($('pay').value=='Wallet'&&S.bal<f)return toast('Wallet mein balance kam hai');
 const r={f,from:$('from').value.trim(),to:$('to').value.trim(),trip,car,pay:$('pay').value};show('radar');$('status').textContent=trip+' • '+car+': '+r.from+' → '+r.to+' • Rs '+f;$('offers').textContent='';
 [['Driver 1',0,3],['Driver 2',30,5],['Driver 3',60,2]].forEach(([n,x,m])=>{const d=document.createElement('div');d.className='card row';d.innerHTML='<div><b>'+n+'</b><br><small>'+m+' min door</small></div><b>Rs '+(f+x)+'</b><button>Accept</button>';d.querySelector('button').onclick=()=>accept(r,n,f+x);$('offers').append(d)})}
-function accept(r,n,price){if(r.pay=='Wallet'){if(S.bal<price)return toast('Wallet mein balance kam hai');S.bal-=price}S.hist.unshift(r.trip+': '+r.from+' → '+r.to+' • Rs '+price);save();$('offers').textContent='';$('status').textContent=n+' ne ride le li. Kiraya Rs '+price+' ('+r.pay+')'}
+function accept(r,n,price){if(r.pay=='Wallet'){if(S.bal<price)return toast('Wallet mein balance kam hai');S.bal-=price}S.live={n,price,pay:r.pay,info:r.trip+': '+r.from+' → '+r.to+' • Rs '+price};save();live();$('offers').textContent='';$('status').textContent=n+' ne ride le li. Kiraya Rs '+price+' ('+r.pay+')'}
 function topup(){S.bal+=500;save();fill();toast('Demo balance add hua')}
 function reg(){if(!$('veh').value.trim()||!$('plate').value.trim())return toast('Gaari aur number plate likhein');S.driver={v:$('veh').value,p:$('plate').value};save();if(isD())driver();toast('Demo: registration phone mein save ho gayi')}
-function edit(){if(!$('ename').value.trim())return toast('Naam likhein');S.user.n=$('ename').value.trim();S.user.c=$('ecity').value;save();fill();toast('Save ho gaya')}
-function logout(){S={bal:0,hist:[],noti:true};save();theme();show('signup')}
-theme();if(S.user){apply();show(isD()?'radar':'booking')}
+function edit(){if(!$('ename').value.trim())return toast('Naam likhein');Object.assign(S.user,{n:$('ename').value.trim(),c:$('ecity').value});Object.assign(S,{sos:$('sos').value,car:$('dcar').value,dpay:$('dpay').value,noti:$('noti').checked,dark:$('dark').checked});save();theme();defaults();fill();menu(0);toast('Save ho gaya')}
+function defaults(){car=S.car||'Economy';chips('car',['Economy','Comfort','Premium'],car,x=>car=x);$('pay').value=S.dpay||'Cash'}
+function logout(){if(!confirm('Logout karein? Is phone se aap ka saara data mit jayega.'))return;S={bal:0,hist:[],noti:true};save();location.reload()}
+theme();defaults();if(S.user){apply();show(isD()?'radar':'booking')}
 </script></body></html>
