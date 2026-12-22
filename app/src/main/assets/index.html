@@ -43,11 +43,22 @@ body.open #drawer{transform:none}body.open #shade{display:block}
 <input id="otp" inputmode="numeric" maxlength="4" placeholder="4 number ka code">
 <button class="full" onclick="checkOtp()">Tasdeeq karein</button><button class="full alt" onclick="sendOtp()">Naya code</button><button class="full alt" onclick="step(1)">Number badlein</button></div>
 <div class="card" id="s3" style="display:none"><h3 id="kt">Tasveer aur CNIC</h3>
-<small>Apni tasveer</small><input type="file" accept="image/*" onchange="pick(this,'photo')"><img id="vphoto" class="pic" hidden>
+<div id="gal"><small>Apni tasveer</small><input type="file" accept="image/*" onchange="pick(this,'photo')"></div>
+<div id="cam" style="display:none"><small>Live tasveer (camera se)</small><button class="full alt" onclick="shoot()">Camera kholein</button><input id="camf" type="file" accept="image/*" capture="user" hidden onchange="pick(this,'photo')"></div><img id="vphoto" class="pic" hidden>
 <input id="cnic" inputmode="numeric" placeholder="CNIC number (13 number)">
 <small>CNIC ki tasveer (samne wali side)</small><input type="file" accept="image/*" onchange="pick(this,'card')"><img id="vcard" style="max-width:100%" hidden>
 <small>Demo: ye sirf isi phone mein save hota hai, kahin bheja nahi jata. Asli CNIC ki jagah namoona use karein.</small>
-<button class="full" onclick="signup()">Account banayein</button></div></section>
+<button class="full" id="next" onclick="signup()">Account banayein</button></div>
+<div class="card" id="s4" style="display:none"><h3>Driver: licence aur gaari</h3>
+<input id="lic" placeholder="Licence number"><small>Licence ki tasveer</small><input type="file" accept="image/*" onchange="pick(this,'lic')"><img id="vlic" class="pic" hidden>
+<select id="make" onchange="models()"></select><select id="model"></select><input id="other" placeholder="Company aur model likhein" style="display:none">
+<select id="year"></select><input id="plate" placeholder="Number plate">
+<small>Gaari ki registration (book ya card)</small><input type="file" accept="image/*" onchange="pick(this,'reg')"><img id="vreg" class="pic" hidden>
+<small>Gaari: aage se</small><input type="file" accept="image/*" onchange="pick(this,'front')"><img id="vfront" class="pic" hidden>
+<small>Gaari: peeche se</small><input type="file" accept="image/*" onchange="pick(this,'back')"><img id="vback" class="pic" hidden>
+<small>Gaari: andar se</small><input type="file" accept="image/*" onchange="pick(this,'inside')"><img id="vinside" class="pic" hidden>
+<small>Sirf 2010 ya naye model. Demo: documents ki jaanch nahi hoti, asli documents use na karein.</small>
+<button class="full" onclick="reg()">Driver account mukammal karein</button></div></section>
 
 <section class="page" id="booking"><h1>Kahan jana hai?</h1>
 <div class="grid" id="trip"></div>
@@ -79,7 +90,7 @@ body.open #drawer{transform:none}body.open #shade{display:block}
 <label class="row"><span>Notifications</span><input type="checkbox" id="noti" style="width:auto"></label>
 <label class="row"><span>Dark mode</span><input type="checkbox" id="dark" style="width:auto"></label>
 <button class="full" onclick="edit()">Settings save karein</button></div>
-<div class="card"><h3>Driver online registration</h3><input id="veh" placeholder="Gaari ka model"><input id="plate" placeholder="Number plate"><button class="full" onclick="reg()">Register</button></div>
+<div class="card"><h3>Driver registration</h3><small id="dinfo"></small><button class="full" onclick="menu(0);toVehicle()">Licence, gaari aur documents</button></div>
 <div class="card"><h3>Cancel policy</h3><small>Driver milne ke baad customer ride cancel kare to Rs <span class="fee"></span> jurmana wallet se katega.</small></div>
 <div class="card"><h3>Support</h3><input id="help" placeholder="Masla likhein"><button class="full" onclick="if($('help').value){$('help').value='';toast('Demo: message abhi kahin nahi jata')}">Bhejein</button></div>
 <button class="full alt" onclick="logout()">Logout aur data mitayein</button></aside>
@@ -99,7 +110,7 @@ chips('car',['Economy','Comfort','Premium'],car,x=>car=x);
 function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.p==p));$('nav').style.display=$('mode').style.display=p=='signup'?'none':'flex';$('burger').style.display=p=='signup'?'none':'inline-block';if(p=='profile')fill();if(p=='booking')map();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
 function isD(){return S.user&&S.user.r=='Driver'}
-function setMode(m){if(m=='Passenger'&&!S.kyc){$('name').value=S.user.n;$('phone').value=S.user.p;$('role').value=m;show('signup');step(3);return toast('Pehle tasveer aur CNIC dein')}S.user.r=m;save();apply();show(m=='Driver'?'radar':'booking')}
+function setMode(m){if(m=='Driver'){if(!S.kyc.live){$('name').value=S.user.n;$('phone').value=S.user.p;$('role').value=m;show('signup');step(3);return toast('Driver ke liye live tasveer aur CNIC dein')}if(!S.driver)return toVehicle()}if(m=='Passenger'&&!S.kyc){$('name').value=S.user.n;$('phone').value=S.user.p;$('role').value=m;show('signup');step(3);return toast('Pehle tasveer aur CNIC dein')}S.user.r=m;save();apply();show(m=='Driver'?'radar':'booking')}
 function apply(){const d=isD();$('mP').className='full'+(d?' alt':'');$('mD').className='full'+(d?'':' alt');document.querySelector('[data-p=booking]').style.display=d?'none':'';$('onl').style.display=d?'flex':'none';$('offers').textContent='';if(d)driver();else $('status').textContent='Abhi koi request nahi. Booking page se ride mangein.';live()}
 function driver(){$('on').checked=!!S.online;$('offers').textContent='';
 if(!S.driver){$('status').textContent='Pehle Profile mein driver registration karein.';return}
@@ -109,8 +120,8 @@ $('status').textContent='Demo ride requests:';
 const [a,x]=c.querySelectorAll('button');a.onclick=()=>{const v=c.querySelector('input').value,price=v===''?f:+v;if(!(price>0))return toast('Sahi kiraya likhein');S.hist.unshift('Driver: '+tp+' '+route+' • Rs '+price);save();$('offers').textContent='';$('status').textContent=price==f?'Ride accept ho gayi: '+route+' • Rs '+f:'Demo: Rs '+price+' ka counter offer passenger ne maan liya'};x.onclick=()=>c.remove();$('offers').append(c)})}
 const FEE=50;let code='',pics={},tries=0,sent=0;
 document.querySelectorAll('.fee').forEach(e=>e.textContent=FEE);
-function menu(o){document.body.classList.toggle('open',!!o);if(o&&S.user){$('ename').value=S.user.n;$('ecity').value=S.user.c;$('sos').value=S.sos||'';$('dcar').value=S.car||'Economy';$('dpay').value=S.dpay||'Cash';$('noti').checked=S.noti;$('dark').checked=!!S.dark;const d=S.driver||{};$('veh').value=d.v||'';$('plate').value=d.p||''}}
-function step(n){[1,2,3].forEach(i=>$('s'+i).style.display=i==n?'':'none');$('wait').style.display=n=='wait'?'':'none';if(n!=2){clearInterval(clock);code=''}if(n==3)$('kt').textContent=($('role').value=='Driver'?'Driver':'Customer')+': tasveer aur CNIC'}
+function menu(o){document.body.classList.toggle('open',!!o);if(o&&S.user){$('ename').value=S.user.n;$('ecity').value=S.user.c;$('sos').value=S.sos||'';$('dcar').value=S.car||'Economy';$('dpay').value=S.dpay||'Cash';$('noti').checked=S.noti;$('dark').checked=!!S.dark;$('dinfo').textContent=S.driver?S.driver.v+' '+S.driver.y+' • '+S.driver.p:'Abhi register nahi'}}
+function step(n){[1,2,3,4].forEach(i=>$('s'+i).style.display=i==n?'':'none');$('wait').style.display=n=='wait'?'':'none';if(n!=2){clearInterval(clock);code=''}if(n==3){const d=$('role').value=='Driver';$('kt').textContent=(d?'Driver':'Customer')+': tasveer aur CNIC';$('gal').style.display=d?'none':'';$('cam').style.display=d?'':'none';$('next').textContent=d?'Aage: licence aur gaari':'Account banayein';delete pics.photo;$('vphoto').hidden=true}}
 let clock;
 function sendOtp(){if(!$('name').value.trim())return toast('Naam likhein');if(!/^03\d{9}$/.test($('phone').value.trim()))return toast('Sahi mobile number likhein');$('pin').value='';step('wait')}
 function admin(ok){const v=$('pin').value;if(!/^\d{4}$/.test(v))return toast('4 number ka admin PIN likhein');let k;try{k=localStorage.awPin;if(!k){localStorage.awPin=v;k=v}}catch(e){k=v}$('pin').value='';if(v!==k)return toast('Ghalat admin PIN');if(!ok){step(1);return toast('Admin ne request reject kar di')}
@@ -122,8 +133,8 @@ function live(){const l=S.live;$('live').style.display=l&&!isD()?'':'none';if(l)
 function done(){S.hist.unshift(S.live.info);S.live=null;save();live();$('status').textContent='Ride mukammal ho gayi.'}
 function cancel(){if(!confirm('Ride cancel karein? Rs '+FEE+' jurmana lagega.'))return;const l=S.live;S.bal+=(l.pay=='Wallet'?l.price:0)-FEE;S.hist.unshift('Cancel: '+l.info+' • jurmana Rs '+FEE);S.live=null;save();live();$('status').textContent='Ride cancel. Rs '+FEE+' jurmana wallet se kat gaya.'}
 function signup(){const r=$('role').value,c=$('cnic').value.replace(/\D/g,'');if(!pics.photo)return toast('Apni tasveer lagayein');if(c.length!=13)return toast('CNIC ke 13 number likhein');if(!pics.card)return toast('CNIC ki tasveer lagayein')
-S.user={n:$('name').value.trim(),p:$('phone').value.trim(),c:$('city').value,r};S.kyc={cnic:c,photo:pics.photo,card:pics.card}
-try{localStorage.aw=JSON.stringify(S)}catch(e){return toast('Tasveer save nahi hui, choti tasveer lagayein')}apply();show(isD()?'radar':'booking')}
+S.user={n:$('name').value.trim(),p:$('phone').value.trim(),c:$('city').value,r};S.kyc={cnic:c,photo:pics.photo,card:pics.card,live:r=='Driver'}
+try{localStorage.aw=JSON.stringify(S)}catch(e){return toast('Tasveer save nahi hui, choti tasveer lagayein')}if(isD()&&!S.driver)return toVehicle();apply();show(isD()?'radar':'booking')}
 const place=v=>encodeURIComponent(v.trim()+', '+(S.user&&S.user.c||'Arif Wala')+', Pakistan');
 function map(){const v=$('to').value.trim()||$('from').value.trim();const u='https://maps.google.com/maps?q='+place(v||'')+'&z=14&output=embed';if($('gmap').getAttribute('src')!=u)$('gmap').src=u}
 function route(){const f=$('from').value.trim(),t=$('to').value.trim();if(!f||!t)return toast('Pickup aur manzil likhein');const c=$('trip').querySelector('.sel').textContent=='City to City';const q=v=>c?encodeURIComponent(v+', Pakistan'):place(v);location.href='https://www.google.com/maps/dir/?api=1&origin='+q(f)+'&destination='+q(t)}
@@ -134,9 +145,19 @@ const r={f,from:$('from').value.trim(),to:$('to').value.trim(),trip,car,pay:$('p
 [['Driver 1',0,3],['Driver 2',30,5],['Driver 3',60,2]].forEach(([n,x,m])=>{const d=document.createElement('div');d.className='card row';d.innerHTML='<div><b>'+n+'</b><br><small>'+m+' min door</small></div><b>Rs '+(f+x)+'</b><button>Accept</button>';d.querySelector('button').onclick=()=>accept(r,n,f+x);$('offers').append(d)})}
 function accept(r,n,price){if(r.pay=='Wallet'){if(S.bal<price)return toast('Wallet mein balance kam hai');S.bal-=price}S.live={n,price,pay:r.pay,info:r.trip+': '+r.from+' → '+r.to+' • Rs '+price};save();live();$('offers').textContent='';$('status').textContent=n+' ne ride le li. Kiraya Rs '+price+' ('+r.pay+')'}
 function topup(){S.bal+=500;save();fill();toast('Demo balance add hua')}
-function reg(){if(!$('veh').value.trim()||!$('plate').value.trim())return toast('Gaari aur number plate likhein');S.driver={v:$('veh').value,p:$('plate').value};save();if(isD())driver();toast('Demo: registration phone mein save ho gayi')}
+const CARS={Suzuki:['Alto','Cultus','Wagon R','Swift','Mehran','Bolan','Ravi','Every','Khyber','Liana','Ciaz','APV','Jimny','Vitara'],Toyota:['Corolla','Yaris','Vitz','Passo','Aqua','Prius','Camry','Fortuner','Hilux','Land Cruiser','Prado','Corolla Cross','Rush','Hiace','Probox','Premio'],Honda:['City','Civic','BR-V','HR-V','Accord','Vezel','N-WGN','N-One','Fit'],Daihatsu:['Mira','Move','Cuore','Hijet','Terios'],Nissan:['Dayz','Clipper','Note','Juke','Sunny'],Mitsubishi:['eK Wagon','Lancer','Pajero'],KIA:['Picanto','Sportage','Stonic','Sorento','Carnival'],Hyundai:['Elantra','Sonata','Tucson','Santa Fe','Porter','Staria'],Changan:['Alsvin','Karvaan','Oshan X7','M9'],MG:['HS','ZS','5'],Haval:['H6','Jolion'],DFSK:['Glory 580'],Proton:['Saga','X70'],Prince:['Pearl'],United:['Bravo','Alpha'],Peugeot:['2008'],Chery:['Tiggo 4 Pro','Tiggo 8 Pro'],BAIC:['BJ40'],Doosri:[]};
+const opt=(s,l,first)=>{$(s).innerHTML='';[first,...l].forEach((x,i)=>$(s).add(new Option(x,i?x:'')))};
+opt('make',Object.keys(CARS),'Gaari ki company');opt('year',Array.from({length:new Date().getFullYear()-2008},(_,i)=>new Date().getFullYear()+1-i),'Model saal');
+function models(){const m=$('make').value,o=m=='Doosri';opt('model',CARS[m]||[],'Model');$('model').style.display=o?'none':'';$('other').style.display=o?'':'none'}
+models();
+function toVehicle(){$('role').value='Driver';show('signup');step(4)}
+function reg(){const o=$('make').value=='Doosri',v=o?$('other').value.trim():$('model').value&&$('make').value+' '+$('model').value,y=+$('year').value,p=$('plate').value.trim(),l=$('lic').value.trim();
+if(!l||!pics.lic)return toast('Licence number aur tasveer dein');if(!v)return toast('Gaari chunein');if(!(y>=2010))return toast('Sirf 2010 ya naye model ki gaari chalegi');if(!p)return toast('Number plate likhein');if(!['reg','front','back','inside'].every(k=>pics[k]))return toast('Gaari ke documents aur 3 tasveerein lagayein')
+S.driver={v,y,p,l,docs:{lic:pics.lic,reg:pics.reg,front:pics.front,back:pics.back,inside:pics.inside}};S.user.r='Driver';try{localStorage.aw=JSON.stringify(S)}catch(e){S.driver=null;return toast('Tasveerein save nahi huin, choti tasveerein lagayein')}apply();show('radar');toast('Demo: driver account ban gaya')}
+function shoot(){if(window.Android)Android.camera();else $('camf').click()}
+function liveDone(u){pics.photo=u;$('vphoto').src=u;$('vphoto').hidden=false}
 function edit(){if(!$('ename').value.trim())return toast('Naam likhein');Object.assign(S.user,{n:$('ename').value.trim(),c:$('ecity').value});Object.assign(S,{sos:$('sos').value,car:$('dcar').value,dpay:$('dpay').value,noti:$('noti').checked,dark:$('dark').checked});save();theme();defaults();fill();menu(0);toast('Save ho gaya')}
 function defaults(){car=S.car||'Economy';chips('car',['Economy','Comfort','Premium'],car,x=>car=x);$('pay').value=S.dpay||'Cash'}
 function logout(){if(!confirm('Logout karein? Is phone se aap ka saara data mit jayega.'))return;S={bal:0,hist:[],noti:true};save();location.reload()}
-theme();defaults();if(S.user){apply();show(isD()?'radar':'booking')}
+theme();defaults();if(S.user&&isD()&&(!S.driver||!S.driver.y)){S.driver=null;toVehicle()}else if(S.user){apply();show(isD()?'radar':'booking')}
 </script></body></html>

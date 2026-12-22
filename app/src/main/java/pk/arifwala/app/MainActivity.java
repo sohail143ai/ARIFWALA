@@ -3,19 +3,34 @@ package pk.arifwala.app;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.ByteArrayOutputStream;
 
 public class MainActivity extends Activity {
     private ValueCallback<Uri[]> picker;
+    private WebView page;
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
+        if (request == 2 && result == RESULT_OK && data != null && data.getExtras() != null) {
+            Bitmap photo = (Bitmap) data.getExtras().get("data");
+            if (photo != null) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                photo.compress(Bitmap.CompressFormat.JPEG, 85, out);
+                String encoded = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                page.evaluateJavascript("liveDone('data:image/jpeg;base64," + encoded + "')", null);
+            }
+        }
         if (request == 1 && picker != null) {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             picker = null;
@@ -27,6 +42,18 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         WebView web = new WebView(this);
         web.setFitsSystemWindows(true);
+        page = web;
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void camera() {
+                runOnUiThread(() -> {
+                    try {
+                        startActivityForResult(new Intent(MediaStore.ACTION_IMAGE_CAPTURE), 2);
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                });
+            }
+        }, "Android");
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.setWebViewClient(new WebViewClient() {
