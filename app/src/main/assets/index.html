@@ -70,18 +70,30 @@ body.open #drawer{transform:none}body.open #shade{display:block}
 <select id="pay"><option>Cash</option><option>Wallet</option></select>
 <button class="full" onclick="find()">Driver dhoondein</button></div></section>
 
-<section class="page" id="radar"><h1>Radar</h1>
+<div id="dtabs" class="row" style="display:none"><button class="full" id="tCity" onclick="show('radar')">City Ride</button><button class="full" id="tC2C" onclick="show('c2c')">City to City</button></div>
+<section class="page" id="radar"><h1 id="rh">Radar</h1>
 <div class="radar"><i></i><b style="top:60px;left:70px"></b><b style="top:150px;left:180px"></b><b style="top:185px;left:85px"></b></div>
 <div class="card row" id="onl" style="display:none"><b>Online (requests lein)</b><input type="checkbox" id="on" style="width:26px;height:26px" onchange="S.online=this.checked;save();driver()"></div>
 <div id="live" class="card" style="display:none"><b id="lt"></b><br><small>Ride cancel karne par Rs <span class="fee"></span> jurmana lagega.</small><button class="full" onclick="done()">Ride mukammal</button><button class="full alt" onclick="cancel()">Ride cancel karein</button></div>
 <div id="status" class="card">Abhi koi request nahi. Booking page se ride mangein.</div><div id="offers"></div></section>
 
+<section class="page" id="c2c"><h1>City to City</h1>
+<div class="card row"><b>Notifications: <span id="nstate"></span></b><button id="nbtn" onclick="S.c2c=!S.c2c;save();c2c();toast(S.c2c?'City to City notifications ON':'City to City notifications OFF')"></button></div><div id="clist"></div></section>
+<section class="page" id="dbook"><h1>Meri bookings</h1><div class="card" id="dlist"></div></section>
+<section class="page" id="demand"><h1>Demand</h1><small>Namoona data, asli demand nahi</small>
+<div class="card row"><b>Bazar</b><span>Zyada</span></div><div class="card row"><b>Railway Station</b><span>Darmiyani</span></div><div class="card row"><b>Bus Adda</b><span>Zyada</span></div><div class="card row"><b>College Road</b><span>Kam</span></div></section>
+<section class="page" id="wallet"><h1>Wallet</h1><div class="card"><small>Balance (demo)</small><h1 id="wbal"></h1></div>
+<div class="card"><select id="wm"><option>Easypaisa</option><option>Bank</option></select><input id="bank" placeholder="Bank ka naam" style="display:none">
+<input id="acc" inputmode="numeric" placeholder="Account / Easypaisa number"><input id="amt" type="number" inputmode="numeric" placeholder="Raqam (Rs)">
+<div class="row"><button class="full" onclick="money(1)">Paise daalein</button><button class="full alt" onclick="money(-1)">Nikalein</button></div>
+<small>Demo: koi asli paisa nahi jata aur account number save nahi hota. Asli number na likhein.</small></div></section>
 <section class="page" id="profile"><h1>Profile</h1>
 <div class="card"><img id="ppic" class="pic" hidden><br><b id="pn"></b><br><small id="pp"></small></div>
 <div class="card row"><div><small>Wallet (demo)</small><h1 id="bal">Rs 0</h1></div><button onclick="topup()">+ Rs 500</button></div>
 <div class="card"><h3>Ride history</h3><div id="hist"></div></div></section>
 
 <aside id="drawer"><div class="row"><h1>Menu</h1><button onclick="menu(0)">&#10005;</button></div>
+<button class="full alt" onclick="menu(0);show('profile')">Profile dekhein</button>
 <div class="card"><h3>Meri profile</h3><input id="ename" placeholder="Naam"><input id="ecity" placeholder="Shehar">
 <input id="sos" type="tel" placeholder="Emergency contact number"></div>
 <div class="card"><h3>Ride settings</h3><small>Pasandida gaari</small><select id="dcar"><option>Economy</option><option>Comfort</option><option>Premium</option></select>
@@ -96,6 +108,7 @@ body.open #drawer{transform:none}body.open #shade{display:block}
 <button class="full alt" onclick="logout()">Logout aur data mitayein</button></aside>
 
 <nav id="nav" class="row" style="display:none"><button data-p="booking">Booking</button><button data-p="radar">Radar</button><button data-p="profile">Profile</button></nav>
+<nav id="dnav" class="row" style="display:none"><button data-p="radar">&#127968;<br>Home</button><button data-p="dbook">&#128203;<br>Booking</button><button data-p="demand">&#128200;<br>Demand</button><button data-p="wallet">&#128179;<br>Wallet</button></nav>
 <div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -107,7 +120,7 @@ function toast(m){$('msg').textContent=m;$('msg').style.display='block';clearTim
 function chips(box,list,cur,set){$(box).innerHTML='';list.forEach(x=>{const b=document.createElement('button');b.className='chip'+(x==cur?' sel':'');b.textContent=x;b.onclick=()=>{set(x);chips(box,list,x,set)};$(box).append(b)})}
 chips('trip',['City Ride','City to City','Courier'],trip,x=>trip=x);
 chips('car',['Economy','Comfort','Premium'],car,x=>car=x);
-function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.p==p));$('nav').style.display=$('mode').style.display=p=='signup'?'none':'flex';$('burger').style.display=p=='signup'?'none':'inline-block';if(p=='profile')fill();if(p=='booking')map();scrollTo(0,0)}
+function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.p==p));$('mode').style.display=p=='signup'?'none':'flex';const dr=p!='signup'&&isD();$('nav').style.display=p=='signup'||dr?'none':'flex';$('dnav').style.display=dr?'flex':'none';$('dtabs').style.display=dr&&(p=='radar'||p=='c2c')?'flex':'none';$('rh').textContent=dr?'City Ride':'Radar';$('tCity').className='full'+(p=='radar'?'':' alt');$('tC2C').className='full'+(p=='c2c'?'':' alt');if(p=='c2c')c2c();if(p=='dbook')bookings();if(p=='wallet')$('wbal').textContent='Rs '+S.bal;$('burger').style.display=p=='signup'?'none':'inline-block';if(p=='profile')fill();if(p=='booking')map();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
 function isD(){return S.user&&S.user.r=='Driver'}
 function setMode(m){if(m=='Driver'){if(!S.kyc.live){$('name').value=S.user.n;$('phone').value=S.user.p;$('role').value=m;show('signup');step(3);return toast('Driver ke liye live tasveer aur CNIC dein')}if(!S.driver)return toVehicle()}if(m=='Passenger'&&!S.kyc){$('name').value=S.user.n;$('phone').value=S.user.p;$('role').value=m;show('signup');step(3);return toast('Pehle tasveer aur CNIC dein')}S.user.r=m;save();apply();show(m=='Driver'?'radar':'booking')}
@@ -116,8 +129,14 @@ function driver(){$('on').checked=!!S.online;$('offers').textContent='';
 if(!S.driver){$('status').textContent='Pehle Profile mein driver registration karein.';return}
 if(!S.online){$('status').textContent='Aap offline hain.';return}
 $('status').textContent='Demo ride requests:';
-[['Passenger 1','City Ride','Bazar → Railway Station',200],['Passenger 2','City to City','Arif Wala → Sahiwal',1500],['Passenger 3','Courier','Dukaan → Ghar',150]].forEach(([n,tp,route,f])=>{const c=document.createElement('div');c.className='card';c.innerHTML='<b>'+n+' • Rs '+f+'</b><br><small>'+tp+' • '+route+'</small><input type="number" placeholder="Apna kiraya (counter offer)"><div class="row"><button class="full">Accept</button><button class="full alt">Reject</button></div>';
-const [a,x]=c.querySelectorAll('button');a.onclick=()=>{const v=c.querySelector('input').value,price=v===''?f:+v;if(!(price>0))return toast('Sahi kiraya likhein');S.hist.unshift('Driver: '+tp+' '+route+' • Rs '+price);save();$('offers').textContent='';$('status').textContent=price==f?'Ride accept ho gayi: '+route+' • Rs '+f:'Demo: Rs '+price+' ka counter offer passenger ne maan liya'};x.onclick=()=>c.remove();$('offers').append(c)})}
+[['Passenger 1','City Ride','Bazar → Railway Station',200],['Passenger 2','City Ride','College Road → Bus Adda',180]].forEach(x=>$('offers').append(card(...x,$('status'))))}
+function card(n,tp,route,f,out){const c=document.createElement('div');c.className='card';c.innerHTML='<b>'+n+' • Rs '+f+'</b><br><small>'+tp+' • '+route+'</small><input type="number" placeholder="Apna kiraya (counter offer)"><div class="row"><button class="full">Accept</button><button class="full alt">Reject</button></div>';
+const [a,x]=c.querySelectorAll('button');a.onclick=()=>{const v=c.querySelector('input').value,price=v===''?f:+v;if(!(price>0))return toast('Sahi kiraya likhein');S.hist.unshift('Driver: '+tp+' '+route+' • Rs '+price);save();const m=price==f?'Ride accept ho gayi: '+route+' • Rs '+f:'Demo: Rs '+price+' ka counter offer passenger ne maan liya';if(out){$('offers').textContent='';out.textContent=m}else{c.remove();toast(m)}};x.onclick=()=>c.remove();return c}
+function c2c(){$('nstate').textContent=S.c2c?'ON':'OFF';$('nbtn').textContent=S.c2c?'Off karein':'On karein';const l=$('clist');l.textContent='';if(!S.driver)return;if(!S.c2c){l.textContent='Notifications band hain.';return}
+[['Passenger 3','City to City','Arif Wala → Sahiwal',1500],['Passenger 4','City to City','Arif Wala → Lahore',6500]].forEach(x=>l.append(card(...x)))}
+function bookings(){const l=$('dlist'),a=S.hist.filter(x=>x.startsWith('Driver:'));l.textContent=a.length?'':'Abhi koi booking nahi';a.forEach(x=>{const d=document.createElement('p');d.textContent=x.slice(8);l.append(d)})}
+function money(d){const v=+$('amt').value,m=$('wm').value;if(m=='Bank'&&!$('bank').value.trim())return toast('Bank ka naam likhein');if(!$('acc').value.trim())return toast('Account number likhein');if(!(v>0))return toast('Raqam likhein');if(d<0&&v>S.bal)return toast('Balance kam hai');S.bal+=d*v;save();$('wbal').textContent='Rs '+S.bal;$('amt').value=$('acc').value='';toast('Demo: '+m+(d>0?' se Rs '+v+' add':' mein Rs '+v+' transfer'))}
+$('wm').onchange=()=>$('bank').style.display=$('wm').value=='Bank'?'':'none';
 const FEE=50;let code='',pics={},tries=0,sent=0;
 document.querySelectorAll('.fee').forEach(e=>e.textContent=FEE);
 function menu(o){document.body.classList.toggle('open',!!o);if(o&&S.user){$('ename').value=S.user.n;$('ecity').value=S.user.c;$('sos').value=S.sos||'';$('dcar').value=S.car||'Economy';$('dpay').value=S.dpay||'Cash';$('noti').checked=S.noti;$('dark').checked=!!S.dark;$('dinfo').textContent=S.driver?S.driver.v+' '+S.driver.y+' • '+S.driver.p:'Abhi register nahi'}}
